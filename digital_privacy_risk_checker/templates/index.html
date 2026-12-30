@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrivyCheck — Digital Privacy Risk Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="/"><span class="brand-mark">P</span> PrivyCheck</a>
+    <span class="nav-note">LOCAL • PRIVATE • SIMPLE</span>
+  </nav>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse"></span> PERSONAL DATA AWARENESS TOOL</div>
+      <h1>Know what your text<br><span>reveals about you.</span></h1>
+      <p>Check a message, form, or document snippet for common personal-information patterns before you share it.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="panel input-panel">
+        <div class="panel-heading">
+          <div><span class="step">01</span><h2>Paste your text</h2></div>
+          <span class="privacy-tag">↗ Stays on this device</span>
+        </div>
+        <form method="post">
+          <label for="text">Text to review</label>
+          <textarea id="text" name="text" maxlength="20000" placeholder="Example: Contact me at alex@example.com or call 98765 43210..." required>{{ submitted_text }}</textarea>
+          <div class="field-foot"><span>Up to 20,000 characters</span><span id="counter">0 characters</span></div>
+          <button type="submit">Analyze privacy risk <span>→</span></button>
+        </form>
+        <div class="trust-note"><span>▣</span> Your text is processed locally by this app and is not saved to a database.</div>
+      </div>
+
+      {% if result %}
+      <section class="panel result-panel">
+        <div class="panel-heading">
+          <div><span class="step">02</span><h2>Your privacy snapshot</h2></div>
+          <span class="risk-pill {{ result.level|lower }}">{{ result.level }} risk</span>
+        </div>
+        <div class="score-row">
+          <div class="score-ring {{ result.level|lower }}"><strong>{{ result.score }}</strong><span>/100</span></div>
+          <div class="score-copy"><h3>{{ result.level }} indicator level</h3><p>{{ result.summary }}</p></div>
+        </div>
+        <div class="stats">
+          <div><strong>{{ result.findings|length }}</strong><span>Indicator types</span></div>
+          <div><strong>{{ result.characters }}</strong><span>Characters checked</span></div>
+          <div><strong>{{ result.words }}</strong><span>Words checked</span></div>
+        </div>
+        <h3 class="findings-title">Detected indicators</h3>
+        {% if result.findings %}
+          <div class="findings">
+          {% for item in result.findings %}
+            <article class="finding">
+              <div class="finding-top"><strong>{{ item.label }}</strong><span class="severity {{ item.severity|lower }}">{{ item.severity }}</span></div>
+              <p>{{ item.explanation }}</p>
+              <small>{{ item.count }} match(es) detected • matched values are not displayed</small>
+            </article>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty"><span>✓</span><strong>No configured indicators found</strong><p>That is not proof the text contains no personal information.</p></div>
+        {% endif %}
+        <div class="disclaimer">This checker uses simple pattern matching. It may miss sensitive information or flag harmless text. Always review content manually.</div>
+      </section>
+      {% else %}
+      <aside class="panel guide-panel">
+        <div class="guide-icon">✳</div>
+        <h2>What can it spot?</h2>
+        <ul>
+          <li><span>✉</span> Email addresses</li>
+          <li><span>☎</span> Phone-number-like strings</li>
+          <li><span>▤</span> Payment-card-like numbers</li>
+          <li><span>⌘</span> Passwords, tokens and API-key labels</li>
+          <li><span>⌖</span> Address and government-ID keywords</li>
+        </ul>
+        <div class="guide-tip"><strong>Privacy tip</strong><p>Share the minimum information needed. Remove credentials and identity details before posting publicly.</p></div>
+      </aside>
+      {% endif %}
+    </section>
+    <footer>PRIVYCHECK <span>·</span> A beginner CSE project for digital privacy awareness</footer>
+  </main>
+  <script>
+    const area = document.getElementById('text');
+    const counter = document.getElementById('counter');
+    function updateCount() { counter.textContent = area.value.length + ' characters'; }
+    area.addEventListener('input', updateCount);
+    updateCount();
+  </script>
+</body>
+</html>
